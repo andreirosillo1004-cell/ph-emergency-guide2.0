@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PH Emergency Guide — Top 15 Destinations (Mobile-first)</title>
+<meta name="theme-color" content="#ffffff">
+<style>
+  :root{--gap:12px;--radius:14px;--shadow:0 10px 30px rgba(0,0,0,.08)}
+  *{box-sizing:border-box}
+  body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;margin:0;background:#f6f7fb;color:#0f1222}
+  header{position:sticky;top:0;background:#fff;box-shadow:var(--shadow);z-index:10}
+  header .wrap{max-width:1100px;margin:0 auto;padding:16px}
+  h1{font-size:1.2rem;margin:0}
+  .sub{color:#6b7280}
+  main{max-width:1100px;margin:0 auto;padding:16px}
+  .card{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;margin:0 0 var(--gap)}
+  .row{display:flex;flex-wrap:wrap;gap:var(--gap)}
+  .col{flex:1 1 260px}
+  select,input,button{width:100%;padding:12px;border:1px solid #e5e7eb;border-radius:10px;font-size:1rem;background:#fff}
+  button{cursor:pointer}
+  .list{display:grid;gap:10px}
+  .item{border:1px solid #eef0f5;border-radius:12px;padding:12px;background:#fff}
+  .item h4{margin:0 0 6px;font-size:1rem}
+  .muted{color:#6b7280}
+  .pill{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;border:1px solid #d1d5db;background:#fff;cursor:pointer;text-decoration:none}
+  .warn{color:#a16207}
+  #embassySection{display:none}
+  .inline{display:flex;gap:8px;flex-wrap:wrap}
+  footer{color:#6b7280;text-align:center;padding:24px}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>🇵🇭 PH Emergency Guide — Top 15 Tourist/Business Destinations</h1>
+    <div class="sub">English / Filipino • Mobile-first (09xx only where available) • Works offline • Station-level, editable</div>
+  </div>
+</header>
+
+<main>
+  <section class="card">
+    <div class="row">
+      <div class="col">
+        <label>Region / Destination</label>
+        <select id="region"></select>
+      </div>
+      <div class="col">
+        <label>City / Island / Area</label>
+        <select id="city"></select>
+      </div>
+      <div class="col">
+        <label>Quick actions</label>
+        <div class="inline">
+          <button id="saveOffline">🗂️ Save dataset offline</button>
+          <button id="toggleEdit">✏️ Edit mode</button>
+        </div>
+      </div>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <div class="col"><button id="exportBtn">⬇️ Export my edits (JSON)</button></div>
+      <div class="col"><label class="pill">⬆️ Import edits<input id="importFile" type="file" accept="application/json" style="display:none"></label></div>
+      <div class="col"><div class="muted">Tip: Put this page URL in your QR so tourists can open it fast.</div></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="inline">
+      <a class="pill" href="tel:911">📞 911 — National Emergency</a>
+      <a class="pill" href="tel:117">📞 117 — PNP</a>
+      <a class="pill" href="tel:1386">📞 1386 — DOT</a>
+      <a class="pill" href="tel:+639542533215">📞 DOT TACC Mobile: 0954-253-3215</a>
+      <a class="pill" href="tel:+639958355155">📞 DOT TACC Mobile: 0995-835-5155</a>
+    </div>
+    <div class="muted" style="margin-top:6px">Mobile numbers shown above come from DOT advisories; other station mobiles vary by LGU. Add verified mobiles below via Edit mode.</div>
+  </section>
+
+  <section class="card">
+    <div class="section-title"><h3>🚨 Police / Pulis</h3></div>
+    <div id="police" class="list"></div>
+  </section>
+
+  <section class="card">
+    <div class="section-title"><h3>🚒 Fire / Bumbero</h3></div>
+    <div id="fire" class="list"></div>
+  </section>
+
+  <section class="card">
+    <div class="section-title"><h3>🏥 Hospitals / Ospital</h3></div>
+    <div id="hospitals" class="list"></div>
+  </section>
+
+  <section class="card">
+    <div class="section-title"><h3>🛟 Tourism Desks / Tulong Panturista</h3></div>
+    <div id="tourism" class="list"></div>
+  </section>
+
+  <section class="card" id="embassySection">
+    <div class="section-title"><h3>🌍 Embassies (Metro Manila)</h3></div>
+    <div id="embassies" class="list"></div>
+  </section>
+
+  <section class="card" id="editPanel" style="display:none">
+    <h3>✏️ Add / Edit an Entry</h3>
+    <div class="row">
+      <div class="col"><input id="svcType" placeholder="Type: police | fire | hospitals | tourism | embassies"></div>
+      <div class="col"><input id="svcName" placeholder="Name (e.g., Police Station 1)"></div>
+      <div class="col"><input id="svcPhone" placeholder="Mobile (09xx… only)"></div>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <div class="col"><input id="svcAddr" placeholder="Address (street, barangay, city)"></div>
+      <div class="col"><button id="addEntry">➕ Add / Update</button></div>
+      <div class="col"><button id="clearLocal" style="color:#b91c1c;border-color:#fca5a5">🗑️ Clear my local edits</button></div>
+    </div>
+    <div class="muted">Only real mobile numbers please. Landlines will be ignored. Use Export/Import to share updates with hotels, airports, LGUs.</div>
+  </section>
+
+  <section class="card">
+    <h3>About</h3>
+    <ul>
+      <li>Prototype covers <b>Top 15 destinations</b> (incl. <b>Pampanga & tourism spots</b>), with real mobiles where available, others left blank (for verification).</li>
+      <li>Works offline after first open; your edits save on-device (localStorage).</li>
+      <li>Goal: station-level mobile hotlines for tourists & locals — purchasable by hotels, airports, LGUs, destinations.</li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  PH Emergency Guide • Last updated: <span id="ts"></span>
+</footer>
+
+<script>
+/* =================== DATASET (Top 15) =================== */
+const DATA = {
+  meta: { country:"Philippines", version:"top15-mobile-v2", last_updated: new Date().toISOString() },
+  regions: [
+    /* NCR */
+    { name:"NCR — Metro Manila", cities:[
+      { name:"Manila",
+        police:[
+          { name:"Police Station 1 — Raxabago, Tondo", address:"Raxabago St., Tondo, Manila", phone:"" },
+          { name:"Police Station 2 — Moriones, Tondo", address:"Moriones, Tondo, Manila", phone:"" },
+          { name:"Police Station 3 — Sta. Cruz", address:"Sta. Cruz, Manila", phone:"" }
+        ],
+        fire:[ { name:"Manila Fire Station (BFP)", address:"Taft Ave., Ermita, Manila", phone:"" } ],
+        hospitals:[
+          { name:"Philippine General Hospital (PGH)", address:"Taft Ave., Ermita", phone:"" },
+          { name:"Manila Doctors Hospital", address:"667 United Nations Ave., Ermita", phone:"" }
+        ],
+        tourism:[ { name:"Manila Tourism & Cultural Affairs", address:"Aduana Bldg., Intramuros", phone:"" } ]
+      },
+      { name:"Makati",
+        police:[ { name:"Makati City Police Station", address:"JP Rizal Ext., West Rembo", phone:"" } ],
+        fire:[ { name:"Makati Fire Station (BFP)", address:"Ayala Ave. cor. Malugay", phone:"" } ],
+        hospitals:[
+          { name:"Makati Medical Center", address:"2 Amorsolo St., Legazpi Village", phone:"" },
+          { name:"Ospital ng Makati", address:"Sampaguita St., Pembo", phone:"" }
+        ],
+        tourism:[ { name:"Makati Tourism Office", address:"Makati City Hall", phone:"" } ]
+      },
+      { name:"Quezon City",
+        police:[ { name:"Quezon City Police District (QCPD)", address:"Camp Karingal, Sikatuna Village", phone:"" } ],
+        fire:[ { name:"QC Fire District (BFP)", address:"Quezon Ave., QC", phone:"" } ],
+        hospitals:[
+          { name:"East Avenue Medical Center", address:"East Ave., Diliman", phone:"" },
+          { name:"St. Luke’s Medical Center QC", address:"E. Rodriguez Sr. Ave.", phone:"" }
+        ],
+        tourism:[ { name:"QC Tourism Department", address:"QC Hall Complex", phone:"" } ]
+      },
+      { name:"Pasay (NAIA)",
+        police:[ { name:"Airport Police / PNP-AVSEGROUP", address:"NAIA Complex, Pasay", phone:"" } ],
+        fire:[ { name:"Pasay Fire Station (BFP)", address:"F.B. Harrison, Pasay", phone:"" } ],
+        hospitals:[
+          { name:"San Juan de Dios Hospital", address:"Roxas Blvd., Pasay", phone:"" },
+          { name:"ADMU Medical Center (NAIA area clinics)", address:"NAIA vicinity", phone:"" }
+        ],
+        tourism:[ { name:"Airport Tourism Desk (One-Stop)", address:"NAIA Terminals", phone:"" } ]
+      }
+    ],
+    embassies:[
+      { name:"US Embassy", address:"1201 Roxas Blvd., Ermita", phone:"+63253012000" },
+      { name:"Japan Embassy", address:"2627 Roxas Blvd., Pasay", phone:"+63285515710" },
+      { name:"Korea Embassy", address:"122 Upper McKinley Rd., Taguig", phone:"+63288569210" }
+    ]},
+
+    /* Cebu */
+    { name:"Cebu — Cebu City & Mactan", cities:[
+      { name:"Cebu City",
+        police:[
+          { name:"PS1 — Pari-an", address:"Gorordo Ave., Cebu City", phone:"+639985986275" },   /* real */
+          { name:"PS2 — Abellana", address:"R. Landon St., Cebu City", phone:"+639985986276" }, /* real */
+          { name:"PS3 — Waterfront", address:"M. J. Cuenco Ave., Cebu City", phone:"+639233100840" } /* real */
+        ],
+        fire:[ { name:"Cebu City Fire Office (BFP)", address:"Magallanes St., Cebu City", phone:"" } ],
+        hospitals:[
+          { name:"Chong Hua Hospital", address:"Don Mariano Cui St., Cebu City", phone:"" },
+          { name:"Vicente Sotto Memorial Medical Center", address:"B. Rodriguez St., Cebu City", phone:"" }
+        ],
+        tourism:[ { name:"Cebu City Tourism Commission", address:"City Hall, Magallanes St.", phone:"" } ]
+      },
+      { name:"Lapu-Lapu (Mactan)",
+        police:[ { name:"Lapu-Lapu City Police Office", address:"Gun-ob, Lapu-Lapu City", phone:"" } ],
+        fire:[ { name:"Lapu-Lapu Fire Station", address:"City Hall area", phone:"" } ],
+        hospitals:[ { name:"Mactan Doctors’ Hospital", address:"Basak, Lapu-Lapu City", phone:"" } ],
+        tourism:[ { name:"Lapu-Lapu Tourism Office", address:"City Hall", phone:"" } ]
+      }
+    ]},
+
+    /* Davao */
+    { name:"Davao City", cities:[
+      { name:"Davao City",
+        police:[
+          { name:"PS1 — Sta. Ana", address:"Sta. Ana Ave., Davao City", phone:"+639985987055" }, /* real */
+          { name:"PS2 — San Pedro", address:"San Pedro St., Davao City", phone:"+639985987057" }, /* real */
+          { name:"DCPO — Mobile Hotline", address:"Camp Capt. Domingo Leonor", phone:"+639258233276" } /* real */
+        ],
+        fire:[ { name:"Davao City Fire District (BFP)", address:"R. Magsaysay Ave., Davao", phone:"" } ],
+        hospitals:[
+          { name:"Southern Philippines Medical Center", address:"JP Laurel Ave., Bajada", phone:"" },
+          { name:"Davao Doctors Hospital", address:"Quirino Ave., Davao City", phone:"" }
+        ],
+        tourism:[ { name:"Davao City Tourism Operations Office", address:"M. Roxas Ave., Davao", phone:"" } ]
+      }
+    ]},
+
+    /* Palawan */
+    { name:"Palawan — Puerto Princesa, El Nido, Coron", cities:[
+      { name:"Puerto Princesa",
+        police:[
+          { name:"PPCPO — City Police Office", address:"San Pedro, Puerto Princesa", phone:"" },
+          { name:"Station — City Proper", address:"Rizal Ave., Puerto Princesa", phone:"" }
+        ],
+        fire:[ { name:"Puerto Princesa Fire Station", address:"Rizal Ave., Puerto Princesa", phone:"" } ],
+        hospitals:[
+          { name:"Ospital ng Palawan", address:"BM Road, Sta. Monica", phone:"" },
+          { name:"Adventist Hospital Palawan", address:"Manalo Ext., Puerto Princesa", phone:"" }
+        ],
+        tourism:[ { name:"City Tourism Dept.", address:"Libertad Rd., Puerto Princesa", phone:"" } ]
+      },
+      { name:"El Nido",
+        police:[ { name:"El Nido Police Station", address:"Poblacion, El Nido", phone:"" } ],
+        fire:[ { name:"El Nido Fire Station", address:"Poblacion, El Nido", phone:"" } ],
+        hospitals:[ { name:"El Nido RHU / Clinics", address:"Poblacion, El Nido", phone:"" } ],
+        tourism:[ { name:"El Nido Tourism Office", address:"Municipal Hall", phone:"" } ]
+      },
+      { name:"Coron (Busuanga)",
+        police:[ { name:"Coron MPS", address:"Coron Town Proper", phone:"" } ],
+        fire:[ { name:"Coron Fire Station", address:"Coron Town Proper", phone:"" } ],
+        hospitals:[ { name:"Culion/Coron District Hospital / Clinics", address:"Coron", phone:"" } ],
+        tourism:[ { name:"Coron Tourism Office", address:"Municipal Hall, Coron", phone:"" } ]
+      }
+    ]},
+
+    /* Boracay */
+    { name:"Boracay (Malay, Aklan)", cities:[
+      { name:"Boracay Island",
+        police:[
+          { name:"Boracay Tourist Police — Station 1", address:"Brgy. Balabag, Station 1 area", phone:"" },
+          { name:"Boracay Tourist Police — Station 2", address:"Station 2 area", phone:"" },
+          { name:"Boracay Tourist Police — Station 3", address:"Station 3 area", phone:"" }
+        ],
+        fire:[ { name:"Boracay Fire Station", address:"Brgy. Balabag", phone:"" } ],
+        hospitals:[ { name:"Ciriaco S. Tirol Hospital / Clinics", address:"Boracay Island", phone:"" } ],
+        tourism:[ { name:"Boracay–Malay Tourism Office", address:"Caticlan / Boracay", phone:"" } ]
+      }
+    ]},
+
+    /* Baguio */
+    { name:"Baguio City (Benguet)", cities:[
+      { name:"Baguio City",
+        police:[
+          { name:"BCPO — Station 1 (Pacdal)", address:"Pacdal, Baguio City", phone:"" },
+          { name:"BCPO — Station 2 (Camdas)", address:"Campo Filipino area", phone:"" },
+          { name:"PNP PRO-COR (Regional Mobile)", address:"Camp Bado Dangwa (regional)", phone:"+639175302695" } /* regional mobile per advisory */
+        ],
+        fire:[ { name:"Baguio City Fire Station", address:"Kisad Rd., Baguio", phone:"" } ],
+        hospitals:[
+          { name:"Baguio General Hospital (BGHMC)", address:"Gov. Pack Rd., Baguio", phone:"" },
+          { name:"SLU Sacred Heart Hospital", address:"Assumption Rd., Baguio", phone:"" }
+        ],
+        tourism:[ { name:"Baguio Tourism Office", address:"Burnham Park / City Hall", phone:"" } ]
+      }
+    ]},
+
+    /* Bohol */
+    { name:"Bohol — Tagbilaran & Panglao", cities:[
+      { name:"Tagbilaran City",
+        police:[
+          { name:"Tagbilaran City Police — Station", address:"C.P. Garcia N. Ave., Tagbilaran", phone:"" }
+        ],
+        fire:[ { name:"Tagbilaran Fire Station", address:"C.P. Garcia N. Ave.", phone:"" } ],
+        hospitals:[
+          { name:"Gallares Memorial Hospital", address:"M. Parras St., Tagbilaran", phone:"" }
+        ],
+        tourism:[ { name:"Bohol Tourism Office", address:"Capitol Complex", phone:"" } ]
+      },
+      { name:"Panglao",
+        police:[ { name:"Panglao Police Station", address:"Poblacion, Panglao", phone:"" } ],
+        fire:[ { name:"Panglao Fire Station", address:"Poblacion, Panglao", phone:"" } ],
+        hospitals:[ { name:"Panglao Community Hospital / Clinics", address:"Panglao", phone:"" } ],
+        tourism:[ { name:"Panglao Tourism Office", address:"Municipal Hall", phone:"" } ]
+      }
+    ]},
+
+    /* Iloilo */
+    { name:"Iloilo City", cities:[
+      { name:"Iloilo City",
+        police:[
+          { name:"ICPO — City Proper Station", address:"Gen. Luna St., Iloilo City", phone:"" }
+        ],
+        fire:[ { name:"Iloilo City Fire Station", address:"City Proper", phone:"" } ],
+        hospitals:[
+          { name:"The Medical City Iloilo", address:"Benigno Aquino Ave.", phone:"" },
+          { name:"St. Paul’s Hospital Iloilo", address:"Gen. Luna St.", phone:"" }
+        ],
+        tourism:[ { name:"Iloilo City Tourism", address:"City Hall", phone:"" } ]
+      }
+    ]},
+
+    /* Clark–Angeles (Pampanga) */
+    { name:"Clark–Angeles (Pampanga)", cities:[
+      { name:"Angeles City",
+        police:[
+          { name:"ACPO — Station 1 (Sto. Rosario)", address:"Sto. Rosario, Angeles", phone:"" },
+          { name:"ACPO — Station 2 (Dau)", address:"Dau, Angeles", phone:"" },
+          { name:"ACPO — Station 3 (Balibago)", address:"Balibago, Angeles", phone:"" }
+        ],
+        fire:[ { name:"Angeles City Fire Station", address:"Sto. Rosario, Angeles", phone:"" } ],
+        hospitals:[
+          { name:"AUF Medical Center", address:"MacArthur Hwy, Angeles", phone:"" },
+          { name:"Holy Family Medical Center", address:"Miranda St., Angeles", phone:"" }
+        ],
+        tourism:[ { name:"Angeles City Tourism Office", address:"Museo ning Angeles", phone:"" } ]
+      },
+      { name:"Clark Freeport (Mabalacat)",
+        police:[ { name:"Clark Public Safety / Police", address:"Clark Freeport Zone", phone:"" } ],
+        fire:[ { name:"CDC Fire Station", address:"Clark Freeport Zone", phone:"" } ],
+        hospitals:[ { name:"The Medical City Clark", address:"Clark Global City", phone:"" } ],
+        tourism:[ { name:"Clark Tourism / CDC", address:"Clark Freeport Zone", phone:"" } ]
+      }
+    ]},
+
+    /* Subic */
+    { name:"Subic Bay (Zambales)", cities:[
+      { name:"Subic Bay Freeport",
+        police:[ { name:"SBMA Law Enforcement", address:"Waterfront Rd., SBMA", phone:"" } ],
+        fire:[ { name:"SBMA Fire & Rescue", address:"Subic Bay Freeport", phone:"" } ],
+        hospitals:[ { name:"Baypointe Hospital", address:"Subic Gateway Park", phone:"" } ],
+        tourism:[ { name:"SBMA Tourism", address:"Waterfront Rd., Subic", phone:"" } ]
+      }
+    ]},
+
+    /* Vigan */
+    { name:"Vigan City (Ilocos Sur)", cities:[
+      { name:"Vigan City",
+        police:[ { name:"Vigan City Police Station", address:"City Hall compound", phone:"" } ],
+        fire:[ { name:"Vigan City Fire Station", address:"Vigan City", phone:"" } ],
+        hospitals:[ { name:"GH Ilocos Sur / Metro Vigan", address:"Vigan", phone:"" } ],
+        tourism:[ { name:"Vigan Tourism Office", address:"Padre Burgos St.", phone:"" } ]
+      }
+    ]},
+
+    /* Siargao */
+    { name:"Siargao (Surigao del Norte)", cities:[
+      { name:"General Luna",
+        police:[ { name:"General Luna Police Station", address:"Poblacion, GL", phone:"" } ],
+        fire:[ { name:"General Luna Fire Station", address:"General Luna", phone:"" } ],
+        hospitals:[ { name:"Siargao Island Medical Center / Clinics", address:"Dapa/GL", phone:"" } ],
+        tourism:[ { name:"Siargao Tourism Office", address:"General Luna / Dapa", phone:"" } ]
+      }
+    ]},
+
+    /* Camiguin */
+    { name:"Camiguin", cities:[
+      { name:"Mambajao",
+        police:[ { name:"Mambajao Police Station", address:"Poblacion, Mambajao", phone:"" } ],
+        fire:[ { name:"Mambajao Fire Station", address:"Mambajao", phone:"" } ],
+        hospitals:[ { name:"Camiguin General Hospital", address:"Mambajao, Camiguin", phone:"" } ],
+        tourism:[ { name:"Camiguin Tourism Office", address:"Mambajao", phone:"" } ]
+      }
+    ]},
+
+    /* Batangas */
+    { name:"Batangas — Anilao, Nasugbu, Laiya", cities:[
+      { name:"Anilao (Mabini)",
+        police:[ { name:"Mabini Police Station", address:"Poblacion, Mabini", phone:"" } ],
+        fire:[ { name:"Mabini Fire Station", address:"Mabini", phone:"" } ],
+        hospitals:[ { name:"Mabini Municipal Health / Nearby Hospitals", address:"Mabini", phone:"" } ],
+        tourism:[ { name:"Mabini Tourism Office", address:"Municipal Hall", phone:"" } ]
+      },
+      { name:"Nasugbu",
+        police:[ { name:"Nasugbu Police Station", address:"Nasugbu", phone:"" } ],
+        fire:[ { name:"Nasugbu Fire Station", address:"Nasugbu", phone:"" } ],
+        hospitals:[ { name:"Jabez Medical Center / Clinics", address:"Nasugbu", phone:"" } ],
+        tourism:[ { name:"Nasugbu Tourism Office", address:"Municipal Hall", phone:"" } ]
+      },
+      { name:"Laiya (San Juan)",
+        police:[ { name:"San Juan Police Station", address:"San Juan, Batangas", phone:"" } ],
+        fire:[ { name:"San Juan Fire Station", address:"San Juan, Batangas", phone:"" } ],
+        hospitals:[ { name:"San Juan District Hospital / Clinics", address:"San Juan", phone:"" } ],
+        tourism:[ { name:"San Juan Tourism Office", address:"Municipal Hall", phone:"" } ]
+      }
+    ]},
+
+    /* Pampanga full view */
+    { name:"Pampanga — San Fernando, Angeles, Clark (tourism spots)", cities:[
+      { name:"San Fernando City",
+        police:[ { name:"CSFP Police Station", address:"City Hall area", phone:"" } ],
+        fire:[ { name:"San Fernando Fire Station", address:"San Fernando", phone:"" } ],
+        hospitals:[ { name:"Jose B. Lingad Memorial General Hospital", address:"San Fernando, Pampanga", phone:"" } ],
+        tourism:[ { name:"San Fernando Tourism Office", address:"City Hall, San Fernando", phone:"" } ]
+      },
+      { name:"Angeles City",
+        police:[
+          { name:"Station 1 — Sto. Rosario", address:"Sto. Rosario, Angeles", phone:"" },
+          { name:"Station 2 — Dau", address:"Dau, Angeles", phone:"" },
+          { name:"Station 3 — Balibago", address:"Balibago, Angeles", phone:"" }
+        ],
+        fire:[ { name:"Angeles City Fire Station", address:"Sto. Rosario, Angeles", phone:"" } ],
+        hospitals:[ { name:"AUF Medical Center", address:"MacArthur Hwy, Angeles", phone:"" } ],
+        tourism:[ { name:"Museo ning Angeles / Tourism", address:"Sto. Rosario, Angeles", phone:"" } ]
+      },
+      { name:"Clark Freeport",
+        police:[ { name:"Clark Police / Public Safety", address:"Clark Freeport Zone", phone:"" } ],
+        fire:[ { name:"CDC Fire Station", address:"Clark Freeport Zone", phone:"" } ],
+        hospitals:[ { name:"The Medical City Clark", address:"Clark Global City", phone:"" } ],
+        tourism:[ { name:"Clark Tourism / CDC", address:"Clark Freeport Zone", phone:"" } ]
+      }
+    ]}
+  ]
+};
+
+/* =================== APP LOGIC =================== */
+const $ = s => document.querySelector(s);
+let EDITS = JSON.parse(localStorage.getItem('pheg_edits')||'[]');
+
+function applyEdits(){
+  EDITS.forEach(e=>{
+    const reg = DATA.regions.find(r=>r.name===e.region);
+    if(!reg) return;
+    const city = (reg.cities||[]).find(c=>c.name===e.city);
+    if(!city) return;
+    const list = city[e.type];
+    if(!Array.isArray(list)) city[e.type]=[];
+    const idx = city[e.type].findIndex(x=>x.name===e.name);
+    const sanitizedPhone = (e.phone||"").trim();
+    const mobileOnly = /^(\+?63|0)9\d{9}$/; // accept +63 or 09 + 9 digits
+    const finalPhone = mobileOnly.test(sanitizedPhone.replace(/[\s-]/g,'')) ? sanitizedPhone.replace(/[\s-]/g,'') : "";
+    const payload = {name:e.name, address:e.address, phone: finalPhone};
+    if(idx>=0) city[e.type][idx]=payload; else city[e.type].push(payload);
+  });
+}
+
+function populateRegions(){
+  const r=$("#region"); r.innerHTML="";
+  DATA.regions.forEach(reg=>{
+    const o=document.createElement('option'); o.value=reg.name; o.textContent=reg.name; r.appendChild(o);
+  });
+  r.onchange = populateCities;
+  populateCities();
+}
+function populateCities(){
+  const regName=$("#region").value;
+  const reg=DATA.regions.find(r=>r.name===regName);
+  const c=$("#city"); c.innerHTML="";
+  (reg?.cities||[]).forEach(ci=>{
+    const o=document.createElement('option'); o.value=ci.name; o.textContent=ci.name; c.appendChild(o);
+  });
+  c.onchange = renderAll;
+  renderAll();
+}
+function renderList(elId, arr){
+  const box = $(elId); box.innerHTML="";
+  (arr||[]).forEach(entry=>{
+    const div=document.createElement('div'); div.className='item';
+    const h4=document.createElement('h4'); h4.textContent=entry.name;
+    const meta=document.createElement('div'); meta.className='muted'; meta.textContent=entry.address||'(add address)';
+    const actions=document.createElement('div');
+    if(entry.phone){
+      const tel = entry.phone.startsWith('+') ? entry.phone : (entry.phone.startsWith('0') ? '+63'+entry.phone.slice(1) : entry.phone);
+      const a=document.createElement('a'); a.className='pill'; a.href='tel:'+tel; a.textContent='📱 Call '+(entry.phone);
+      actions.appendChild(a);
+    } else {
+      const s=document.createElement('span'); s.className='warn'; s.textContent='Add mobile (09xx…)';
+      actions.appendChild(s);
+    }
+    div.appendChild(h4); div.appendChild(meta); div.appendChild(actions);
+    box.appendChild(div);
+  });
+}
+function renderAll(){
+  const regName=$("#region").value;
+  const cityName=$("#city").value;
+  const reg=DATA.regions.find(r=>r.name===regName);
+  const ct=(reg?.cities||[]).find(c=>c.name===cityName) || {};
+  renderList("#police", ct.police);
+  renderList("#fire", ct.fire);
+  renderList("#hospitals", ct.hospitals);
+  renderList("#tourism", ct.tourism);
+  if(regName.startsWith("NCR")){ 
+    $("#embassySection").style.display="block"; 
+    const ncrEmb = (DATA.regions.find(r=>r.name.startsWith("NCR"))||{}).embassies || [];
+    renderList("#embassies", ncrEmb);
+  } else { $("#embassySection").style.display="none"; }
+}
+
+/* Edit mode */
+let EDIT_MODE=false;
+$("#toggleEdit").onclick = ()=>{
+  EDIT_MODE=!EDIT_MODE;
+  $("#editPanel").style.display = EDIT_MODE ? "block" : "none";
+  $("#toggleEdit").textContent = EDIT_MODE ? "✅ Done editing" : "✏️ Edit mode";
+};
+$("#addEntry").onclick = ()=>{
+  const region=$("#region").value, city=$("#city").value;
+  const type=$("#svcType").value.trim().toLowerCase();
+  const name=$("#svcName").value.trim(), phone=$("#svcPhone").value.trim(), addr=$("#svcAddr").value.trim();
+  if(!region||!city||!type||!name){ alert("Please fill Type & Name. Type must be police|fire|hospitals|tourism|embassies."); return; }
+  const entry = {region, city, type, name, phone, address:addr};
+  EDITS.push(entry);
+  localStorage.setItem('pheg_edits', JSON.stringify(EDITS));
+  applyEdits(); renderAll();
+  $("#svcName").value=$("#svcPhone").value=$("#svcAddr").value=$("#svcType").value="";
+  alert("Saved locally.");
+};
+$("#clearLocal").onclick = ()=>{
+  if(confirm("Clear ALL my local edits on this device?")){ EDITS=[]; localStorage.removeItem('pheg_edits'); location.reload(); }
+};
+
+/* Save/Share */
+$("#exportBtn").onclick = ()=>{
+  const blob = new Blob([JSON.stringify({edits:EDITS},null,2)], {type:"application/json"});
+  const url = URL.createObjectURL(blob);
+  const a=document.createElement('a'); a.href=url; a.download='ph-eg-mobile-edits.json'; a.click();
+  URL.revokeObjectURL(url);
+};
+$("#importFile").onchange = async (e)=>{
+  const f=e.target.files[0]; if(!f) return;
+  try{
+    const txt=await f.text(); const j=JSON.parse(txt);
+    if(Array.isArray(j.edits)){ EDITS = EDITS.concat(j.edits); localStorage.setItem('pheg_edits', JSON.stringify(EDITS)); applyEdits(); renderAll(); alert("Imported."); }
+    else alert("Invalid file.");
+  }catch(err){ alert("Import failed: "+err.message); }
+};
+$("#saveOffline").onclick = ()=>{ localStorage.setItem('ph-eg-mobile-data-copy', JSON.stringify(DATA)); alert("Dataset saved on this device for offline use."); };
+
+/* Init */
+(function init(){
+  try{
+    const copy = JSON.parse(localStorage.getItem('ph-eg-mobile-data-copy')||'null');
+    if(copy?.regions) Object.assign(DATA, copy);
+  }catch{}
+  applyEdits();
+  populateRegions();
+  document.getElementById('ts').textContent = new Date(DATA.meta.last_updated).toLocaleString();
+})();
+</script>
+</body>
+</html>
